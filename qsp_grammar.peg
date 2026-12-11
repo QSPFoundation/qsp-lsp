@@ -421,10 +421,10 @@ QSP {
 
     typePrefix          = "#" | "$" | "%"
     newline             = "\n" | "\r\n"
-    lineContinuation    = space "_" space* newline   // Here: QSP trims each line before joining
+    lineContinuation    = space "_" space* newline ~endLocMarker   // Here: QSP trims each line before joining
     statementSeparator  = "&"
     ws                  = (lineContinuation | space)*
-    mws                 = (space | newline)*
+    mws                 = (lineContinuation | space | newline ~endLocMarker)*   // Here: 5.9.5 has no lineContinuation here (`_` is a name inside brackets), 5.9.6 has
 
     /* ====================
        KEYWORDS

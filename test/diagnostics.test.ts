@@ -3290,13 +3290,14 @@ dynamic $never
         expect(versionDiags(code, '5.9.5')).toEqual([]);
       });
 
-      it('breaks a line inside brackets only after _, the reverse of 5.9', () => {
+      it('breaks a line inside brackets only after _, the reverse of 5.9.5; 5.9.6 takes both', () => {
         const code = '# a\nx = max(1,\n 2)\ny = max(1, _\n 2)\npl (x + _\n  y) * arr[1 +\n 1]\n--- a ---\n';
         const breakMessage = "In QSP 5.7 a line breaks inside brackets only after ' _': end this line with it";
-        const joinMessage = "Inside brackets '_' doesn't join lines: QSP reads it as a variable named '_'. Break the line without it";
+        const joinMessage = "Inside brackets '_' doesn't join lines in QSP 5.9.5: it reads it as a variable named '_'. Break the line without it";
         expect(diags57(code, {})).toEqual([`1:9 ${breakMessage}`, `6:13 ${breakMessage}`]);
         expect(run(code, { syntaxVersion: '5.9.5' }).map(d => `${d.range.start.line}:${d.range.start.character} ${d.message}`))
           .toEqual([`3:11 ${joinMessage}`, `5:8 ${joinMessage}`]);
+        expect(run(code, { syntaxVersion: '5.9.6' })).toEqual([]);
       });
 
       it('takes the names of 5.9 statements as the variable names they are in 5.7', () => {

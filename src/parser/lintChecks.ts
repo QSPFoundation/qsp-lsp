@@ -286,10 +286,11 @@ export function checkPrefixWhitespace(tree: Parser.Tree): SyntaxError[] {
 
 /**
  * Whether a line continuation (` _` and a line break) is inside `(…)` or
- * `[…]`. QSP 5.9 joins lines only where no bracket is open: inside brackets
- * the line break is a blank, and `_` a variable named `_` (checked on the
- * 5.9.5 and 5.9.6 libraries: `max(1, _⏎ 2)` is "Unknown action"). QSP 5.7 is
- * the reverse: there ` _` is the only way to break a line inside brackets
+ * `[…]`. QSP 5.9.5 joins lines only where no bracket is open: inside brackets
+ * the line break is a blank, and `_` a variable named `_` (`max(1, _⏎ 2)` is
+ * "Unknown action"). QSP 5.9.6 joins them there too, and takes a plain line
+ * break as well (checked on both libraries). QSP 5.7 is the reverse of 5.9.5:
+ * there ` _` is the only way to break a line inside brackets
  * (see `lineBreaksInBrackets`). A block's code is joined again when it runs,
  * so the climb stops at the block.
  */
@@ -315,12 +316,13 @@ export function continuationInBracketsError(node: Parser.SyntaxNode): SyntaxErro
     startCol: column,
     endRow: row,
     endCol: column + 1,
-    message: "Inside brackets '_' doesn't join lines: QSP reads it as a variable named '_'. Break the line without it",
-    versions: NEWER_THAN_57,
+    message: "Inside brackets '_' doesn't join lines in QSP 5.9.5: it reads it as a variable named '_'. Break the line without it",
+    versions: ONLY_595,
   };
 }
 
 const ONLY_57: readonly SyntaxVersion[] = ['5.7.0'];
+const ONLY_595: readonly SyntaxVersion[] = ['5.9.5'];
 
 /**
  * The node types with `(` or `[` among their own tokens (in grammar.js,
