@@ -17,7 +17,7 @@ import {
   lookupBuiltin,
 } from '../../parser';
 import type { SkippedCode, SyntaxFeatureUse } from '../../parser/symbolTypes';
-import { SYNTAX_VERSION_LABELS, isAtLeast, type SyntaxVersion } from '../../common/syntaxVersion';
+import { isAtLeast, type SyntaxVersion } from '../../common/syntaxVersion';
 import { DiagnosticCtx, mapPush } from './diagnosticHelpers';
 
 // ── Labels ────────────────────────────────────────────────────────────
@@ -401,11 +401,11 @@ export function checkUnsupportedSyntax(
     if (fu.feature === 'nameDelimiter') {
       if (version !== '5.9.6') continue;
       const ch = /[\\;^@?]/.exec(fu.name!)![0];
-      message = `'${ch}' ends a name in QSP ${SYNTAX_VERSION_LABELS[version]}: '${fu.name}' is not one name`;
+      message = `'${ch}' ends a name in QSP ${version}: '${fu.name}' is not one name`;
     } else if (fu.feature === 'reservedName') {
       if (version !== '5.9.6') continue;
       const isFunction = lookupBuiltin(fu.name!)?.kind === 'function';
-      message = `'${fu.name}' ${isFunction ? 'is a function' : 'starts a statement'} in QSP ${SYNTAX_VERSION_LABELS[version]} and can't name a variable`;
+      message = `'${fu.name}' ${isFunction ? 'is a function' : 'starts a statement'} in QSP ${version} and can't name a variable`;
     } else if (fu.feature === 'fieldIndex') {
       // Older players read `a.b[0]` as an item of the array `a.b` (`dottedName`).
       if (version !== '5.9.6') continue;
@@ -417,7 +417,7 @@ export function checkUnsupportedSyntax(
       ctx.push(
         DiagnosticSeverity.Warning,
         ctx.locRange(fu.loc),
-        `In QSP ${SYNTAX_VERSION_LABELS[version]} '${fu.name}' is one name, in 5.9.6 the field '${fields.at(-1)}' of '${holder}', `
+        `In QSP ${version} '${fu.name}' is one name, in 5.9.6 the field '${fields.at(-1)}' of '${holder}', `
           + `as the analysis reads it. Rename it (e.g. '${fu.name!.replace(/\./g, '_')}') to keep one variable in every version`,
         { code: 'unsupportedSyntax', name: fu.name },
       );

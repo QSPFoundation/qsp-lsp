@@ -7,20 +7,14 @@
 
 /**
  * The `qsp.syntaxVersion` values, oldest first: the classic 5.7 player
- * (qsp-legacy), the last release and the library's master.
+ * (qsp-legacy) and the releases of the library: 5.9.5 (November 2025) and
+ * 5.9.6 (tag `5.9.6`, December 2026).
  */
 export const SYNTAX_VERSIONS = ['5.7.0', '5.9.5', '5.9.6'] as const;
 
 export type SyntaxVersion = typeof SYNTAX_VERSIONS[number];
 
 export const DEFAULT_SYNTAX_VERSION: SyntaxVersion = '5.9.5';
-
-/** How a version is named in the UI: 5.9.6 isn't released, and its syntax still changes. */
-export const SYNTAX_VERSION_LABELS: Readonly<Record<SyntaxVersion, string>> = {
-  '5.7.0': '5.7.0',
-  '5.9.5': '5.9.5',
-  '5.9.6': '5.9.6 (dev)',
-};
 
 export function isSyntaxVersion(v: unknown): v is SyntaxVersion {
   return (SYNTAX_VERSIONS as readonly unknown[]).includes(v);

@@ -8,7 +8,6 @@ import * as vscode from 'vscode';
 import {
   DEFAULT_SYNTAX_VERSION,
   SYNTAX_VERSIONS,
-  SYNTAX_VERSION_LABELS,
   isSyntaxVersion,
   type SyntaxVersion,
 } from '../common/syntaxVersion';
@@ -16,8 +15,8 @@ import {
 const DETAILS: Readonly<Record<SyntaxVersion, string>> = {
   '5.7.0': 'The classic player (qsp-legacy): no LOCAL, LOOP, tuples, % or @; inside brackets a line breaks '
     + 'only after " _"; true is -1.',
-  '5.9.5': 'The last release (November 2025). Constructs of 5.9.6 are errors.',
-  '5.9.6': 'The library in development: records ([x: 1], r.x), ?, INSVAR, ARRKEY, ALIAS, MOVEARR, unary plus, '
+  '5.9.5': 'The release of November 2025. Constructs of 5.9.6 are errors.',
+  '5.9.6': 'The newest release (December 2026): records ([x: 1], r.x), ?, INSVAR, ARRKEY, ALIAS, MOVEARR, unary plus, '
     + 'COUNTOBJ with a name, variables without a prefix hold any type, \\ ; ^ @ ? . end a name.',
 };
 
@@ -34,8 +33,8 @@ export function registerSyntaxVersion(context: vscode.ExtensionContext): void {
 
   const render = () => {
     const version = currentVersion();
-    item.text = `QSP ${SYNTAX_VERSION_LABELS[version]}`;
-    item.tooltip = `QSP syntax version: ${SYNTAX_VERSION_LABELS[version]}. Click to change.`;
+    item.text = `QSP ${version}`;
+    item.tooltip = `QSP syntax version: ${version}. Click to change.`;
     if (vscode.window.activeTextEditor?.document.languageId === 'qsp') item.show();
     else item.hide();
   };
@@ -50,7 +49,7 @@ export function registerSyntaxVersion(context: vscode.ExtensionContext): void {
       const current = currentVersion();
       const picked = await vscode.window.showQuickPick(
         SYNTAX_VERSIONS.map((version) => ({
-          label: SYNTAX_VERSION_LABELS[version],
+          label: version,
           description: version === current ? 'current' : undefined,
           detail: DETAILS[version],
           version,

@@ -12,7 +12,10 @@ could offer to switch, once per project:
   and no `INCLIB`/`FREELIB`, ` _` inside brackets, a comment after the `:`
   of a multi-line `IF`, and none of 5.8–5.9's statements (`LOCAL`, `LOOP`…).
 
-When 5.9.6 is released, make it the default and drop "(dev)".
+QSP 5.9.6 is released (tag `5.9.6`, December 2026), and the default is still
+5.9.5. Making 5.9.6 the default would give projects without the setting its
+errors (`\ ; ^ @ ?` in names, a variable named `alias`, `a.b[0]`) and turn
+`systemVariablePrefix` off for them; the suggestion above would soften that.
 
 ## Dotted names in 5.9.5 and 5.7
 

@@ -733,15 +733,10 @@
             "5.9.5",
             "5.9.6"
           ],
-          "enumItemLabels": [
-            "5.7.0",
-            "5.9.5",
-            "5.9.6 (dev)"
-          ],
           "enumDescriptions": [
             "The classic QSP 5.7 player (qsp-legacy): no LOCAL, LOOP, tuples, % or @ calls; inside brackets a line breaks only after ' _'; true is -1.",
-            "The last released QSP library (November 2025).",
-            "The QSP library's development version: records with named fields ([x: 1], r.x), the undefined value ?, INSVAR, ARRKEY, ALIAS, MOVEARR, unary plus, COUNTOBJ with a name, variables without a prefix that hold any type, and \\ ; ^ @ ? . ending a name."
+            "The QSP library released in November 2025.",
+            "The newest QSP library, released in December 2026: records with named fields ([x: 1], r.x), the undefined value ?, INSVAR, ARRKEY, ALIAS, MOVEARR, unary plus, COUNTOBJ with a name, variables without a prefix that hold any type, and \\ ; ^ @ ? . ending a name."
           ],
           "default": "5.9.5",
           "scope": "window",

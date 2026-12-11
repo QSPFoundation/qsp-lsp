@@ -3172,7 +3172,7 @@ dynamic $never
     it('reads ALIAS as 5.9.6 syntax, and alias as a name 5.9.6 reserves', () => {
       const code = "# a\nalias a, $b = 'arr1', 'arr2'\npl a[0] + $b\nalias = 1\n--- a ---\n";
       expect(versionDiags(code, '5.9.5')).toEqual(['1:0 ALIAS is new in QSP 5.9.6; the syntax version is 5.9.5']);
-      expect(versionDiags(code, '5.9.6')).toEqual(["3:0 'alias' starts a statement in QSP 5.9.6 (dev) and can't name a variable"]);
+      expect(versionDiags(code, '5.9.6')).toEqual(["3:0 'alias' starts a statement in QSP 5.9.6 and can't name a variable"]);
       // The names are locals with a value; the arrays' values are no copies to type.
       const all = run(code, { unsupportedSyntax: false, uninitializedVariables: true, unusedVariables: true, typeMismatch: true, syntaxVersion: '5.9.6' });
       expect(all.map(d => d.message)).toEqual(["Variable 'alias' is assigned but never read"]);
@@ -3220,9 +3220,9 @@ dynamic $never
         expect.objectContaining({ message: "Variable 'arrkey' is used but never assigned" }),
       ]);
       expect(versionDiags(code, '5.9.6')).toEqual([
-        "1:0 'insvar' starts a statement in QSP 5.9.6 (dev) and can't name a variable",
-        "2:4 'arrkey' is a function in QSP 5.9.6 (dev) and can't name a variable",
-        "2:13 'insvar' starts a statement in QSP 5.9.6 (dev) and can't name a variable",
+        "1:0 'insvar' starts a statement in QSP 5.9.6 and can't name a variable",
+        "2:4 'arrkey' is a function in QSP 5.9.6 and can't name a variable",
+        "2:13 'insvar' starts a statement in QSP 5.9.6 and can't name a variable",
       ]);
     });
 
@@ -3234,11 +3234,11 @@ dynamic $never
       const code = '# a\na\\b = 1\nc;d = 2\npl e^f + g@h + i?j\n--- a ---\n';
       expect(versionDiags(code, '5.9.5')).toEqual([]);
       expect(versionDiags(code, '5.9.6')).toEqual([
-        "1:0 '\\' ends a name in QSP 5.9.6 (dev): 'a\\b' is not one name",
-        "2:0 ';' ends a name in QSP 5.9.6 (dev): 'c;d' is not one name",
-        "3:3 '^' ends a name in QSP 5.9.6 (dev): 'e^f' is not one name",
-        "3:9 '@' ends a name in QSP 5.9.6 (dev): 'g@h' is not one name",
-        "3:15 '?' ends a name in QSP 5.9.6 (dev): 'i?j' is not one name",
+        "1:0 '\\' ends a name in QSP 5.9.6: 'a\\b' is not one name",
+        "2:0 ';' ends a name in QSP 5.9.6: 'c;d' is not one name",
+        "3:3 '^' ends a name in QSP 5.9.6: 'e^f' is not one name",
+        "3:9 '@' ends a name in QSP 5.9.6: 'g@h' is not one name",
+        "3:15 '?' ends a name in QSP 5.9.6: 'i?j' is not one name",
       ]);
     });
 
