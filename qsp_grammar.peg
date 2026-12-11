@@ -262,14 +262,12 @@ QSP {
     /* Any value can be followed by the fields of a record */
 
     primaryExpression               = primaryValue (ws fieldAccess)*
-    multilinePrimaryExpression      = multilinePrimaryValue (ws multilineFieldAccess)*
+    multilinePrimaryExpression      = multilinePrimaryValue (mws multilineFieldAccess)*
     nonAmpersandPrimaryExpression   = nonAmpersandPrimaryValue (ws fieldAccess)*
 
     /* Fields are read like variables: the type prefix sets the type, a missing field reads as the empty value */
     /* Here: an index may follow a field (`a.b[0]`): not the newest library's, which
-       stops with "Incorrect field name", but an item of the array `a.b` to older players.
-       Nor do line breaks come before the "." of a multiline one: they'd compete with
-       the one before a closing bracket. */
+       stops with "Incorrect field name", but an item of the array `a.b` to older players. */
     fieldAccess                     = "." ws typePrefix? fieldName (ws (emptyArrayIndex | arrayIndex))?
     multilineFieldAccess            = "." mws typePrefix? fieldName (ws (emptyArrayIndex | arrayIndex))?
 

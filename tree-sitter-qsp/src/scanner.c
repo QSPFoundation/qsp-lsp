@@ -14,6 +14,7 @@
  * 8. ALIAS_KEYWORD (`alias` when a name follows it)
  * 9. INSVAR_NAME (`insvar` unless it is assigned to)
  * 10. ARRKEY_NAME (`arrkey` when an argument follows it)
+ * 11. ML_NL_DOT (newlines before the `.` of a field in a multiline expression)
  */
 
 #include "tree_sitter/parser.h"
@@ -36,6 +37,7 @@ enum {
   ALIAS_KEYWORD,
   INSVAR_NAME,
   ARRKEY_NAME,
+  ML_NL_DOT,
 };
 
 static bool is_hspace(int32_t c) { return c == ' ' || c == '\t'; }
@@ -146,7 +148,8 @@ static bool scan_word_596(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 /**
- * Newlines inside a multiline expression, when a binary operator follows.
+ * Newlines inside a multiline expression, when a binary operator or the `.`
+ * of a field follows.
  * The token covers only the newlines (and the blanks between them); the
  * operator is peeked, not consumed, and picks which of the ML_NL_* tokens
  * is emitted. Returns false when no operator follows or its token is not
@@ -189,6 +192,9 @@ static bool scan_ml_newline(TSLexer *lexer, const bool *valid_symbols) {
     case 'm':
       if (!match_keyword(lexer, "mod")) return false;
       symbol = ML_NL_MOD;
+      break;
+    case '.':
+      symbol = ML_NL_DOT;
       break;
     default:
       return false;
@@ -458,7 +464,7 @@ bool tree_sitter_qsp_external_scanner_scan(void *payload, TSLexer *lexer, const 
   bool ml_valid = !in_recovery &&
       (valid_symbols[ML_NL_OR] || valid_symbols[ML_NL_AND] || valid_symbols[ML_NL_CMP] ||
        valid_symbols[ML_NL_AMP] || valid_symbols[ML_NL_ADD] || valid_symbols[ML_NL_MOD] ||
-       valid_symbols[ML_NL_MUL]);
+       valid_symbols[ML_NL_MUL] || valid_symbols[ML_NL_DOT]);
   if (ml_valid && (lexer->lookahead == '\r' || lexer->lookahead == '\n')) {
     // A ` _` line continuation starts with a blank, so it must reach the
     // LINE_CONTINUATION scan below. On false the lexer rewinds and lexes a

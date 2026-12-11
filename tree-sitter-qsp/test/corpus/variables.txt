@@ -972,6 +972,54 @@ foo.bar = 1
     (location_end)))
 
 ================
+Line breaks before the dot of a field inside brackets (QSP 5.9.6)
+================
+# test
+y = (r
+  .x)
+z = max(a[0]
+
+ .$имя, 1)
+--
+---
+
+(source_file
+  (location_block
+    (location_header
+      (location_name))
+    (single_line_block
+      (assignment_statement
+        variables: (variable_list
+          (variable_ref
+            name: (identifier_text)))
+        operator: (assignment_operator)
+        value: (paren_expr
+          (field_access
+            object: (ml_variable_ref
+              name: (identifier_text))
+            field: (field_name
+              (identifier_text))))))
+    (single_line_block
+      (assignment_statement
+        variables: (variable_list
+          (variable_ref
+            name: (identifier_text)))
+        operator: (assignment_operator)
+        value: (na_func_call
+          name: (function_name)
+          (paren_args
+            (field_access
+              object: (ml_variable_ref
+                name: (identifier_text)
+                index: (array_index
+                  (number_literal)))
+              prefix: (type_prefix)
+              field: (field_name
+                (identifier_text)))
+            (number_literal)))))
+    (location_end)))
+
+================
 User func call to location with @ in name
 ================
 # test

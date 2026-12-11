@@ -3364,6 +3364,13 @@ dynamic $never
         expect(varDiags(code)).toEqual([]);
       });
 
+      // Checked on the 5.9.6 library: `y = (r⏎ .x)` reads the field.
+      it('takes a line break before the dot of a field inside brackets', () => {
+        const code = "# a\n%r = [x: 1, $имя: 'a']\ny = (r\n  .x)\n$s = max(r\n\n .$имя, 'b')\npl y + $s\n--- a ---\n";
+        expect(varDiags(code)).toEqual([]);
+        expect(versionDiags(code, '5.9.6')).toEqual([]);
+      });
+
       it('reports the fields as new in 5.9.6, and a dotted name as one name in older versions', () => {
         const code = "# a\n%r = [x: 1]\npl r.$x + func('f').z\nhero.hp = 10\n--- a ---\n# f\n--- f ---\n";
         const dotted = (version: string) => `In QSP ${version} 'hero.hp' is one name, in 5.9.6 the field 'hp' of 'hero', `

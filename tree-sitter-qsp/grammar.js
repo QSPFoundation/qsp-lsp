@@ -162,6 +162,9 @@ module.exports = grammar({
     // argument follows it: otherwise they are names, as in 5.9.5.
     $._insvar_name_ext,
     $._arrkey_name_ext,
+    // Newlines before the `.` of a field in a multiline expression
+    // (`(r⏎ .x)`, QSP 5.9.6), found as the ones before an operator are.
+    $._ml_nl_dot,
   ],
 
   word: $ => $.identifier_text,
@@ -831,12 +834,13 @@ module.exports = grammar({
       optional(field('index', $.array_index)),
     )),
 
+    // PEG: multilinePrimaryExpression = multilinePrimaryValue (mws multilineFieldAccess)*
     // PEG: multilineFieldAccess = "." mws typePrefix? fieldName
-    // The PEG also takes line breaks before the `.` (`multilinePrimaryValue
-    // (mws multilineFieldAccess)*`); here they'd compete with the one before
-    // a closing bracket, so a field starts on the line of its value.
+    // Line breaks before the `.` are the scanner's `_ml_nl_dot`: a plain
+    // `_newline` there would compete with the one before a closing bracket.
     _ml_field_access: $ => prec.left(20, seq(
       field('object', $._ml_primary),
+      optional($._ml_nl_dot),
       '.',
       optional($._nls),
       field('prefix', optional($.type_prefix)),
