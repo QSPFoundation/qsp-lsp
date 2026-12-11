@@ -16,7 +16,7 @@ In every tool, names of locations, variables and objects are case-insensitive, a
 | `qsp_find_references` | For a location, variable or object, finds where it is defined and every place it is used: `gt`/`goto`/`gosub`/`xgoto` jumps, `@` calls, reads and writes, `addobj`/`delobj`. |
 | `qsp_list_variables` | Lists the project's variables, whether each is local, and where it is first defined or used. |
 | `qsp_list_objects` | Lists the inventory objects the project adds or refers to. |
-| `qsp_lookup_builtin` | Returns the signature and description of a QSP statement, function or system variable. |
+| `qsp_lookup_builtin` | Returns the signature and description of a QSP statement, function or system variable, as the project's `qsp.syntaxVersion` has it, and the version that added it (`since`). |
 
 ## Checking code
 
@@ -41,7 +41,7 @@ Both edit tools only show the proposed changes unless they are called with `appl
 
 ## Resources
 
-- `qsp://builtins` — the complete reference of QSP builtins, as Markdown.
+- `qsp://builtins` — the complete reference of QSP builtins, as Markdown, for the project's `qsp.syntaxVersion`.
 
 ## Connecting other agents
 

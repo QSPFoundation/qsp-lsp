@@ -123,6 +123,26 @@ describe('read tools', () => {
     expect((res.contents[0] as { text: string }).text).toMatch(/addobj/i);
   });
 
+  // Models write `local i, j, k = 0, z = 1` as in C; QSP gives j the result of the comparison `z = 1`.
+  it('tells a model how several values are assigned, on connecting and in LOCAL\'s description', async () => {
+    expect(client.getInstructions()).toMatch(/by position[\s\S]*`=` among the values is a comparison/);
+    const local = (await call('qsp_lookup_builtin', { name: 'local' })).json();
+    expect(local.description).toContain('`LOCAL a, b = 0, c = 1` gives b the result of c = 1');
+    // The project is on the default version, 5.9.5, which stops on an extra value.
+    expect(local.description).toContain('extra values are a type mismatch');
+  });
+
+  it('documents builtins as the project\'s QSP version has them', async () => {
+    const other = await startMcp({ ...FILES, '.vscode/settings.json': '{ "qsp.syntaxVersion": "5.9.6" }' });
+    try {
+      expect((await other.call('qsp_lookup_builtin', { name: 'local' })).json().description)
+        .toContain('extra values make a tuple in the last name');
+      expect((await other.call('qsp_lookup_builtin', { name: 'insvar' })).json()).toMatchObject({ since: '5.9.6' });
+    } finally {
+      await other.dispose();
+    }
+  }, 30_000);
+
   it('refuses a file outside the workspace', async () => {
     const res = await call('qsp_diagnostics', { file: '../elsewhere.qsps' });
     expect(res.isError).toBe(true);

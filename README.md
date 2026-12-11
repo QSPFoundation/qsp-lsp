@@ -155,7 +155,7 @@ See [MCP.md](MCP.md) for what each tool does and how to connect agents.
   - `qsp_find_references`: where a location, variable or object is defined and used.
   - `qsp_diagnostics`: errors and warnings of the project or one file.
   - `qsp_check_code`: diagnostics of code that isn't saved yet.
-  - `qsp_lookup_builtin`: documentation of a builtin. The whole reference is also the `qsp://builtins` resource.
+  - `qsp_lookup_builtin`: documentation of a builtin, for the project's QSP version. The whole reference is also the `qsp://builtins` resource.
   - `qsp_list_variables`, `qsp_list_objects`: every variable or object in the project.
 - **`qsp_build`**: builds the `.qsp` like **Export QSP Game**, following `txt2gam.json`. It is never interactive: the password comes from the `qsp.game.password` setting.
 - **`qsp_rename`, `qsp_format_location`**: rename a location, variable or object across the project, or format one location. Both only show the changes unless called with `apply: true`.

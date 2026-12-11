@@ -20,6 +20,7 @@ import { createConnection, TextDocuments } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
 import { excludeMatcher, excludeRules, IGNORE_FILE_NAME, type ExcludeMatcher } from '../common/projectExclude';
+import { DEFAULT_SYNTAX_VERSION, isSyntaxVersion, type SyntaxVersion } from '../common/syntaxVersion';
 import {
   createMessageConnection,
   StreamMessageReader,
@@ -306,6 +307,12 @@ export class QspHost {
     const text = this.readIgnoreFile();
     const setting = (nestUnder(this.settings, 'qsp').project as { exclude?: unknown } | undefined)?.exclude;
     return excludeMatcher(excludeRules(text, Array.isArray(setting) ? setting : undefined));
+  }
+
+  /** The QSP version the game is written for (`qsp.syntaxVersion`), as the language server reads it. */
+  get syntaxVersion(): SyntaxVersion {
+    const v = nestUnder(this.settings, 'qsp').syntaxVersion;
+    return isSyntaxVersion(v) ? v : DEFAULT_SYNTAX_VERSION;
   }
 
   // ── Internals ────────────────────────────────────────────────────

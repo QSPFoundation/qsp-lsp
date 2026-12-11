@@ -12,7 +12,7 @@ import {
   type Location,
 } from 'vscode-languageserver-protocol';
 import { URI } from 'vscode-uri';
-import { ALL_BUILTINS, lookupBuiltin, type BuiltinInfo } from '../../parser';
+import { ALL_BUILTINS, forVersion, lookupBuiltin, type BuiltinInfo } from '../../parser';
 import type { QspHost } from '../qspHost';
 import { jsonResult, run } from './result';
 
@@ -116,6 +116,7 @@ function describeBuiltin(b: BuiltinInfo) {
     kind: b.kind,
     ...(b.signature ? { signature: b.signature } : {}),
     description: b.description,
+    ...(b.since ? { since: b.since } : {}),
   };
 }
 
@@ -210,13 +211,14 @@ export function registerReadTools(server: McpServer, host: QspHost): void {
 
   server.registerTool('qsp_lookup_builtin', {
     title: 'Look up a QSP builtin',
-    description: 'Documentation of a QSP statement, function or system variable: signature and description.',
+    description: 'Documentation of a QSP statement, function or system variable: signature and description, as the '
+      + 'project\'s QSP version (qsp.syntaxVersion) has it; `since` is the first version that has it.',
     inputSchema: { name: z.string().describe('e.g. "addobj", "$str", "len", "usehtml"') },
     annotations: { readOnlyHint: true },
   }, ({ name }) => run(host, async () => {
     const b = lookupBuiltin(name.trim());
     if (!b) throw new Error(`"${name}" is not a QSP builtin`);
-    return jsonResult(describeBuiltin(b));
+    return jsonResult(describeBuiltin(forVersion(b, host.syntaxVersion)));
   }, { sync: false }));
 
   server.registerTool('qsp_list_variables', {
@@ -244,13 +246,14 @@ export function registerReadTools(server: McpServer, host: QspHost): void {
 
   server.registerResource('builtins', 'qsp://builtins', {
     title: 'QSP builtins reference',
-    description: 'Every QSP statement, function and system variable with its signature and description.',
+    description: 'Every QSP statement, function and system variable with its signature and description, as the '
+      + 'project\'s QSP version has them.',
     mimeType: 'text/markdown',
   }, (uri) => ({
     contents: [{
       uri: uri.href,
       mimeType: 'text/markdown',
-      text: ALL_BUILTINS.map(b => `### ${b.name} (${b.kind})\n${b.signature ? '`' + b.signature + '`\n\n' : ''}${b.description}`).join('\n\n'),
+      text: ALL_BUILTINS.map(b => forVersion(b, host.syntaxVersion)).map(b => `### ${b.name} (${b.kind})\n${b.signature ? '`' + b.signature + '`\n\n' : ''}${b.description}`).join('\n\n'),
     }],
   }));
 }
