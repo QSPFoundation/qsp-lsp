@@ -59,6 +59,7 @@ export const ALL_DIAGS_OFF: DiagnosticSettings = {
   duplicateLabels: false,
   duplicateActions: false,
   skippedCode: false,
+  multipleAssignment: false,
   unclosedLocations: false,
   uninitializedVariables: false,
   unresolvedLocationRefs: false,

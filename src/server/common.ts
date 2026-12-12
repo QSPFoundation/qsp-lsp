@@ -305,6 +305,7 @@ export function createQspServer(
       duplicateActions: true,
       unreachableLabels: true,
       skippedCode: true,
+      multipleAssignment: true,
       unclosedLocations: true,
       uninitializedVariables: true,
       unresolvedLocationRefs: true,

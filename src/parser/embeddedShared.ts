@@ -341,6 +341,7 @@ export function mergeIntoHost(
   mergeWithLoc(sub.syntaxFeatureUses,   host.syntaxFeatureUses);
   mergeWithLoc(sub.deprecationWarnings, host.deprecationWarnings);
   mergeWithLoc(sub.skippedCode,         host.skippedCode);
+  mergeWithLoc(sub.assignmentMismatches, host.assignmentMismatches);
   for (const loc of sub.unreachableLabels) {
     host.unreachableLabels.push(translate(loc));
   }

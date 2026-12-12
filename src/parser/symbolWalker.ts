@@ -33,6 +33,7 @@ import {
   checkDeprecated,
   noteSyntaxFeature,
   noteSkippedCode,
+  noteAssignmentMismatch,
   checkFuncCallPrefix,
 } from './symbolExtractors';
 import { collectVariableBindings } from './bindingCollector';
@@ -304,6 +305,11 @@ export function walkLocationBody(
         scopeId = prevScope;
         return;
       }
+
+      case 'assignment_statement':
+      case 'local_statement':
+        noteAssignmentMismatch(node, locSymbols, docUri);
+        break;
 
       case 'statement':
         extractLocationRef(node, locSymbols, docUri, scopeId, labelNamespace);

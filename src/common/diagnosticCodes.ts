@@ -12,6 +12,7 @@ export const CHECK_CODES = [
   'duplicateActions',
   'unreachableLabels',
   'skippedCode',
+  'multipleAssignment',
   'unclosedLocations',
   'uninitializedVariables',
   'unresolvedLocationRefs',

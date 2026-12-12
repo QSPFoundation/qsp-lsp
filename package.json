@@ -782,6 +782,11 @@
           "default": true,
           "markdownDescription": "Warn about code of a multi-line `IF` that QSP accepts but never runs: lines after a one-line `ELSEIF` or `ELSE` (up to the next branch or `END`), branches after `ELSE`, and a one-line `else if x: …` with branches below it (an `ELSE` whose body is an inline `IF`, not an `ELSEIF`)."
         },
+        "qsp.diagnostics.multipleAssignment": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Warn about an assignment of several names or values that runs, but not as it reads. QSP gives the values to the names in order (`local i, j = 0, 1`): a `name = value` among the values is a comparison (`local i, j = 0, k = 1`), names past the last value stay empty (`local i, j, k = 0`), and the last name takes the values left over as a tuple (`local i, j = 1, 2, 3`), which in QSP 5.9.5 is a type mismatch for a number."
+        },
         "qsp.diagnostics.unclosedLocations": {
           "type": "boolean",
           "default": true,

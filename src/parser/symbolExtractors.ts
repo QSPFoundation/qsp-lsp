@@ -10,7 +10,9 @@
 import type Parser from 'web-tree-sitter';
 import type { SymbolLocation, SyntaxFeatureUse, TypePrefix } from './symbolTypes';
 import type { LocationSymbols } from './locationSymbols';
-import { classifyAssignmentLhs, isAssignmentTarget, isLocalVariable, variableDefinitionHasValue } from './variableUtils';
+import {
+  classifyAssignmentLhs, isAssignmentTarget, isLocalVariable, isTupleTypedRhs, tupleLiteralOf, variableDefinitionHasValue,
+} from './variableUtils';
 import {
   LOCATION_REF_NAMES,
   LOCALS_PROPAGATING_NAMES,
@@ -653,6 +655,64 @@ export function noteSkippedCode(ifBlock: Parser.SyntaxNode, locSymbols: Location
     const keyword = elseClause.childForFieldName('keyword')!;
     const ifKeyword = keyword.nextNamedSibling!.childForFieldName('keyword') ?? keyword;
     locSymbols.skippedCode.push({ loc: spanLoc(keyword, ifKeyword, docUri), kind: 'elseIf', after: 'elseIf' });
+  }
+}
+
+/**
+ * Record an assignment of several names or values that QSP reads otherwise
+ * than it looks (`LocationSymbols.assignmentMismatches`). QSP gives the
+ * values to the names in order: names past the last value stay empty, the
+ * last name takes every value left as a tuple, and `z = 1` among the values
+ * compares. Written as in C (`local i, j, k = 0, z = 1`), it runs without
+ * an error and leaves the wrong values.
+ */
+export function noteAssignmentMismatch(stmt: Parser.SyntaxNode, locSymbols: LocationSymbols, docUri: string): void {
+  if (stmt.hasError) return;
+  const operator = stmt.childForFieldName('operator');
+  if (operator && operator.text !== '=') return;
+  const targets = stmt.childForFieldName('variables')?.namedChildren.filter(isAssignmentTarget) ?? [];
+  const values = stmt.childrenForFieldName('value').filter(v => v.isNamed);
+  if (values.length === 0 || (targets.length < 2 && values.length < 2)) return;
+  const base = {
+    names: targets.length,
+    keyword: stmt.childForFieldName('keyword')?.text.toLowerCase() ?? '',
+  };
+
+  let compares = false;
+  for (const v of values) {
+    if (v.type !== 'na_binary') continue;
+    const [left, op] = v.namedChildren;
+    if (op?.type !== 'op_cmp' || op.text !== '=' || !left || !isAssignmentTarget(left)) continue;
+    compares = true;
+    locSymbols.assignmentMismatches.push({
+      ...base, loc: spanLoc(v, v, docUri), kind: 'comparison', values: values.length, text: [v.text],
+    });
+  }
+  // The comparison is what to fix; the count is off because of it.
+  if (compares) return;
+
+  // `local a, b = [1, 2]` spreads the tuple; a tuple of unknown size can't be counted.
+  let count = values.length;
+  const spread = values.length === 1 && targets.length > 1 && isTupleTypedRhs(values[0]!);
+  if (spread) {
+    const literal = tupleLiteralOf(values[0]!);
+    if (!literal) return;
+    count = literal.namedChildren.filter(e => e.type !== 'comment').length;
+  }
+  if (count < targets.length) {
+    const missing = targets.slice(count);
+    locSymbols.assignmentMismatches.push({
+      ...base, loc: spanLoc(missing[0]!, missing[missing.length - 1]!, docUri), kind: 'missingValues',
+      values: count, text: missing.map(t => t.text),
+    });
+  } else if (count > targets.length && targets.length > 1) {
+    const last = targets[targets.length - 1]!;
+    if (last.childForFieldName('prefix')?.text === '%') return;
+    const from = spread ? values[0]! : values[targets.length - 1]!;
+    locSymbols.assignmentMismatches.push({
+      ...base, loc: spanLoc(from, values[values.length - 1]!, docUri), kind: 'extraValues',
+      values: count, text: [last.text],
+    });
   }
 }
 

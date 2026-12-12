@@ -284,6 +284,7 @@ All diagnostic checks are enabled by default. Set to `false` to disable a specif
 | `qsp.diagnostics.duplicateActions` | `true` | Info about duplicate act statements |
 | `qsp.diagnostics.unreachableLabels` | `true` | Warn about labels that are not at the start of a line (unreachable at runtime) |
 | `qsp.diagnostics.skippedCode` | `true` | Warn about code of a multi-line `IF` that QSP never runs: lines after a one-line `ELSEIF`/`ELSE`, branches after `ELSE`, a one-line `else if` with branches below it |
+| `qsp.diagnostics.multipleAssignment` | `true` | Warn about an assignment of several names or values that runs, but not as it reads: `z = 1` among the values compares (`local i, j = 0, z = 1`), names past the last value stay empty, the last name takes the values left over as a tuple |
 | `qsp.diagnostics.unclosedLocations` | `true` | Error about locations not closed with `---` |
 | `qsp.diagnostics.uninitializedVariables` | `true` | Warn about variables used but never assigned |
 | `qsp.diagnostics.unresolvedLocationRefs` | `true` | Warn about refs to undefined locations |

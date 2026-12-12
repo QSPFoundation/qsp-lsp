@@ -16,7 +16,7 @@ import {
   forVersion,
   lookupBuiltin,
 } from '../../parser';
-import type { SkippedCode, SyntaxFeatureUse } from '../../parser/symbolTypes';
+import type { AssignmentMismatch, SkippedCode, SyntaxFeatureUse } from '../../parser/symbolTypes';
 import { isAtLeast, type SyntaxVersion } from '../../common/syntaxVersion';
 import { DiagnosticCtx, mapPush } from './diagnosticHelpers';
 
@@ -91,6 +91,48 @@ export function checkSkippedCode(ctx: DiagnosticCtx, locSyms: LocationSymbols): 
           { code: 'skippedCode' });
         break;
     }
+  }
+}
+
+const quoteList = (names: readonly string[]): string =>
+  names.length === 1 ? `'${names[0]}'`
+    : `${names.slice(0, -1).map(n => `'${n}'`).join(', ')} and '${names[names.length - 1]}'`;
+
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function assignmentMismatchMessage(am: AssignmentMismatch, version: SyntaxVersion): string {
+  const example = `${am.keyword ? am.keyword + ' ' : ''}a, b = 1, 2`;
+  const counts = `${plural(am.names, 'name')} and ${plural(am.values, 'value')}`;
+  switch (am.kind) {
+    case 'comparison':
+      return `'${am.text[0]}' here compares, it doesn't assign: QSP gives the values to the names in order. `
+        + `Write the names, then their values: ${example}`;
+    case 'missingValues':
+      return `${quoteList(am.text)} ${am.text.length === 1 ? 'gets' : 'get'} no value and stay${am.text.length === 1 ? 's' : ''} empty: `
+        + `QSP gives the values to the names in order, and there are ${counts}. Write a value for each name`;
+    case 'extraValues': {
+      const name = am.text[0]!;
+      // A number can't hold the tuple in 5.9.5; text gets it written out (`['b','c']`).
+      const stops = version === '5.9.5' && !name.startsWith('$');
+      return `There are ${counts}: QSP gives the last name, '${name}', every value left as a tuple`
+        + (stops ? ', and QSP 5.9.5 stops here with a type mismatch' : '')
+        + `. Write a value for each name${stops ? '' : `, or name it %${name.replace(/^[$#]/, '')} to keep the tuple`}`;
+    }
+  }
+}
+
+/**
+ * Assignments of several names or values that run without an error but
+ * not as they read (multiple assignment came with 5.9, so not in 5.7.0):
+ * a `name = value` among the values compares, names past the last value
+ * stay empty, the last name takes the values left over as a tuple.
+ */
+export function checkAssignmentMismatches(ctx: DiagnosticCtx, locSyms: LocationSymbols): void {
+  const version = ctx.settings.syntaxVersion;
+  if (!isAtLeast(version, '5.9.5')) return;
+  for (const am of locSyms.assignmentMismatches) {
+    ctx.push(DiagnosticSeverity.Warning, ctx.locRange(am.loc), assignmentMismatchMessage(am, version),
+      { code: 'multipleAssignment' });
   }
 }
 
@@ -519,6 +561,7 @@ export function checkLocationSymbols(
   if (ctx.settings.duplicateActions)           checkDuplicateActions(ctx, locSyms);
   if (ctx.settings.unreachableLabels)          checkUnreachableLabels(ctx, locSyms);
   if (ctx.settings.skippedCode)                checkSkippedCode(ctx, locSyms);
+  if (ctx.settings.multipleAssignment)         checkAssignmentMismatches(ctx, locSyms);
   if (ctx.settings.unresolvedLocationRefs)     checkUnresolvedLocationRefs(ctx, locSyms, allLocationDefs, isProject);
   if (ctx.settings.unresolvedLabelRefs)        checkUnresolvedLabelRefs(ctx, locSyms);
   if (ctx.settings.unresolvedActionRefs)       checkUnresolvedActionRefs(ctx, locSyms, definedActions);

@@ -15,6 +15,7 @@ import {
   type SyntaxFeatureUse,
   type DeprecationWarning,
   type SkippedCode,
+  type AssignmentMismatch,
   type VariableBinding,
 } from './symbolTypes';
 import { lookupBuiltin } from './builtins';
@@ -80,6 +81,8 @@ export class LocationSymbols {
   public readonly deprecationWarnings: DeprecationWarning[] = [];
   /** Lines and branches of a multi-line IF that QSP never runs. */
   public readonly skippedCode: SkippedCode[] = [];
+  /** Assignments of several names or values that leave names empty or compare a value. */
+  public readonly assignmentMismatches: AssignmentMismatch[] = [];
   /**
    * Syntax errors extracted from sub-parses of `<a href="exec:CODE">`
    * link bodies inside this location's renderable strings.  Positions
@@ -775,6 +778,7 @@ export class LocationSymbols {
       for (const fu of source.syntaxFeatureUses) copy.syntaxFeatureUses.push(fu);
       for (const dw of source.deprecationWarnings) copy.deprecationWarnings.push(dw);
       for (const sc of source.skippedCode) copy.skippedCode.push(sc);
+      for (const am of source.assignmentMismatches) copy.assignmentMismatches.push(am);
       for (const e of source.embeddedExecErrors) copy.embeddedExecErrors.push(e);
       for (const d of source.dynamicVarCalls) copy.dynamicVarCalls.push(d);
       for (const d of source.untrackedDynamicVarCalls) copy.untrackedDynamicVarCalls.push(d);
@@ -861,6 +865,9 @@ export class LocationSymbols {
     }
     for (const sc of source.skippedCode) {
       copy.skippedCode.push({ ...sc, loc: shift(sc.loc) });
+    }
+    for (const am of source.assignmentMismatches) {
+      copy.assignmentMismatches.push({ ...am, loc: shift(am.loc) });
     }
     for (const e of source.embeddedExecErrors) {
       copy.embeddedExecErrors.push(shiftError(e, lineShift));

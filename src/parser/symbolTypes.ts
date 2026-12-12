@@ -432,6 +432,32 @@ export interface SkippedCode {
 }
 
 /**
+ * An assignment of several names or values that doesn't do what it seems
+ * to: QSP gives the values to the names in order (`local i, j = 0, 1`), and
+ * a `=` among the values is a comparison. Written as in C
+ * (`local i, j, k = 0, z = 1`), names are left empty or a value is compared.
+ */
+export interface AssignmentMismatch {
+  loc: SymbolLocation;
+  /**
+   * `comparison`: the `name = value` among the values; `missingValues`: the
+   * names left without a value; `extraValues`: the values the last name takes
+   * together.
+   */
+  kind: 'comparison' | 'missingValues' | 'extraValues';
+  /** How many names and values the statement has (a tuple literal value counts its elements). */
+  names: number;
+  values: number;
+  /**
+   * `comparison`: the comparison as written; `missingValues`: the names
+   * without a value; `extraValues`: the last name.
+   */
+  text: string[];
+  /** `local`, `set`, `let`, or '' for a bare assignment, to write the example with. */
+  keyword: string;
+}
+
+/**
  * One entry in the document-wide `globalBindings` index — pairs a
  * binding site with the location it lives in.
  */

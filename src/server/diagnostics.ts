@@ -49,6 +49,7 @@ export interface DiagnosticSettings {
   duplicateActions: boolean;
   unreachableLabels: boolean;
   skippedCode: boolean;
+  multipleAssignment: boolean;
   unclosedLocations: boolean;
   uninitializedVariables: boolean;
   unresolvedLocationRefs: boolean;
