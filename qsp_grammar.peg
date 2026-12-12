@@ -22,7 +22,7 @@ QSP {
        ====================
     */
 
-    locationBlock      = startOfLoc (~endLocMarker statementGroup)* endOfLoc
+    locationBlock      = startOfLoc statementGroup* endOfLoc
 
     startOfLoc         = startLocMarker space* locName space* newline
     locName            = locNameChar+ (space+ locNameChar+)*
@@ -43,7 +43,7 @@ QSP {
        ====================
     */
 
-    statementGroup       = ws (multiLineBlock | singleLineBlock | newline)
+    statementGroup       = ~endLocMarker ws (multiLineBlock | singleLineBlock | newline)
 
     singleLineBlock      = singleLineGroup ws (newline | &end)
     singleLineGroup      = singleLineStatements | statementSeparators
@@ -120,7 +120,7 @@ QSP {
     elseClause              = ws (elseMultiLine | elseSingleLine)
     elseSingleLine          = elseMarker &delimiterChar ws (":" ws)? singleLineGroup ws newline
                               statementGroup*
-    elseMultiLine          = elseMarker &delimiterChar ws (":" ws)? commentStatement? newline
+    elseMultiLine           = elseMarker &delimiterChar ws (":" ws)? commentStatement? newline
                               statementGroup*
 
     /* ====================
@@ -402,10 +402,13 @@ QSP {
        which the LSP reports where they are chosen. */
     varName               = ~(keyword ~nameChar) ~digit ~(undefinedLiteral delimiterChar) nameChar+
     varNameWithPrefix     = typePrefix? varName
+    /* Here: a function that needs no argument takes one only in parentheses, so `countobj+1`
+       adds 1 to it, as players read it, and is no call with the argument `+1`. */
     noArgFuncName         = typePrefix? noArgFunctionName &delimiterChar
     fieldName             = (~digit ~typePrefix nameChar+)
                           | interpolatedString
                           | rawStringLiteral
+    nameChar              = ~(end | newline | " " | "\t" | "&" | "'" | "\"" | "(" | ")" | "[" | "]" | "{" | "}" | "=" | "!" | "<" | ">" | "+" | "-" | "/" | "*" | "," | ":" | ".") any
 
     keyword               = functionName
                           | statementName
@@ -415,7 +418,6 @@ QSP {
 
     delimiterChar       = end | newline | " " | "\t" | "&" | "'" | "\"" | "(" | ")" | "[" | "]" | "{" | "}" | "=" | "!" | "<" | ">" | "+" | "-" | "/" | "*" | "\\" | "," | ":" | ";" | "^" | "@" | "?"
     nonDelimiterChar    = ~delimiterChar any
-    nameChar            = ~(end | newline | " " | "\t" | "&" | "'" | "\"" | "(" | ")" | "[" | "]" | "{" | "}" | "=" | "!" | "<" | ">" | "+" | "-" | "/" | "*" | "," | ":" | ".") any
 
     typePrefix          = "#" | "$" | "%"
     newline             = "\n" | "\r\n"
