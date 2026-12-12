@@ -489,6 +489,7 @@ QSP {
     statementName           = "play"
                             | "close"
                             | "view"
+                            | "exec"   // Here: the library's EXEC (5.7, 5.9.5 and 5.9.6 have it), missing from the newest library's grammar
                             | "exit"
                             | "jump"
                             | "gosub" | "gs"

@@ -79,7 +79,7 @@ const SKIP_ARG0 = new Set<string>([
   // Location refs
   'goto', 'gt', 'xgoto', 'xgt', 'gosub', 'gs', 'jump',
   // Path refs
-  'play', 'close', 'view', 'opengame', 'savegame', 'openqst',
+  'play', 'close', 'view', 'opengame', 'savegame', 'openqst', 'exec',
   'inclib', 'addqst', 'addlib', 'freelib',
   // Variable-name refs
   'setvar', 'insvar', 'killvar', 'sortarr', 'scanstr', 'unpackarr', 'menu',

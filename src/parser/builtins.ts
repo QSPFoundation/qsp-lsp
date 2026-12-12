@@ -114,6 +114,7 @@ export const QSP_STATEMENTS: BuiltinInfo[] = [
   { name: 'opengame', kind: 'statement', description: 'Load the game state', signature: 'OPENGAME [$file]' },
   { name: 'savegame', kind: 'statement', description: 'Save the game state', signature: 'SAVEGAME [$file]' },
   { name: 'openqst', kind: 'statement', description: 'Open and run a game file', signature: 'OPENQST [$file]' },
+  { name: 'exec', kind: 'statement', description: 'Pass a system command to the player, which decides what to do with it (open a link or a file, run a program, or nothing)', signature: 'EXEC [$command]' },
   { name: 'inclib', kind: 'statement', description: 'Add locations from the specified file', signature: 'INCLIB [$file]', since: '5.9.5' },
   // QSP 5.9 dropped the old library statements: ADDQST and ADDLIB stop it with
   // 'Unknown action', KILLQST and DELLIB are ordinary variables there.
@@ -312,6 +313,7 @@ const ARG_CONSTRAINTS: Record<string, ArgRange> = {
   opengame: { min: 0, max: 1 },
   savegame: { min: 0, max: 1 },
   openqst: { min: 1, max: 1 },
+  exec: { min: 1, max: 1 },
   inclib: { min: 1, max: 1 },
   addqst: { min: 1, max: 1 },
   addlib: { min: 1, max: 1 },

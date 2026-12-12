@@ -47,7 +47,7 @@ const STATEMENTS = [
   '*clear', '*clr', '*nl', '*pl', '*p',
   'add obj', 'addobj', 'cla', 'clear', 'close all', 'close', 'clr', 'cls',
   'cmdclear', 'cmdclr', 'copyarr', 'movearr',
-  'del act', 'del obj', 'delact', 'delobj', 'dynamic', 'exit',
+  'del act', 'del obj', 'delact', 'delobj', 'dynamic', 'exec', 'exit',
   'freelib', 'killqst', 'dellib',
   'gosub', 'goto', 'gs', 'gt',
   'inclib', 'addqst', 'addlib',

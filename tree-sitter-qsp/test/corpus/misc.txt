@@ -1124,3 +1124,34 @@ y/x |  0   1
         (string
           (single_quoted_string))))
     (location_end)))
+
+================
+EXEC passes a system command, with or without brackets
+================
+# команды
+exec 'https://example.org'
+exec('notepad.exe') & *pl 'дальше'
+--- команды ---
+
+---
+
+(source_file
+  (location_block
+    (location_header
+      (location_name))
+    (single_line_block
+      (statement
+        name: (statement_name)
+        (string
+          (single_quoted_string))))
+    (single_line_block
+      (statement
+        name: (statement_name)
+        (paren_args
+          (string
+            (single_quoted_string))))
+      (statement
+        name: (statement_name)
+        (string
+          (single_quoted_string))))
+    (location_end)))
