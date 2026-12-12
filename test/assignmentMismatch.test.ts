@@ -37,6 +37,9 @@ describe('multipleAssignment', () => {
       "1:6-10 '$имя' gets no value and stays empty: QSP gives the values to the names in order, "
         + 'and there are 3 names and 2 values. Write a value for each name',
     ]);
+    // A value that can't be a tuple is one value.
+    expect(found("local a, b = $func('f')")[0]).toMatch(/^1:9-10 'b' gets no value/);
+    expect(found('a, b = len($s)')[0]).toMatch(/^1:3-4 'b' gets no value/);
     // A tuple literal spreads, and its elements are the values.
     expect(found('local a, b, c = [1, 2]')[0]).toMatch(/^1:12-13 'c' gets no value/);
   });
@@ -61,6 +64,10 @@ describe('multipleAssignment', () => {
       'local a, %t = 1, 2, 3',       // the tuple is wanted
       'local a, b = %t',             // its size isn't known
       'local a, b = arrpack("x")',
+      "$a, $b = func('f')",          // the location may return a tuple (an engine test of QSP does)
+      "a, b = dyneval('result = [1, 2]')",
+      'a, b = x',                    // a name without a prefix may hold one
+      'a, b = t + 1',                // so may a sum: it adds to each item
       'x = y = 1',                   // one name, one value: a comparison on purpose
       'local a, b = (x = 1), 2',
       'a, b = 1, 2 <> 3',

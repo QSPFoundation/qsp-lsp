@@ -40,7 +40,7 @@ import {
   isSingleArgCall,
   collapseNewlines,
 } from './walkHelpers';
-import { lookupValidPrefixes, lookupArgConstraints, lookupDeprecated, argCountValidEverywhere, lookupBuiltin } from './builtins';
+import { lookupValidPrefixes, lookupArgConstraints, lookupDeprecated, argCountValidEverywhere, lookupBuiltin, lookupFunctionReturnType } from './builtins';
 import { parseVarStringArg } from './variableBindings';
 import { argPatternsOf, targetPatternOf } from './targetPattern';
 
@@ -706,6 +706,10 @@ export function noteAssignmentMismatch(stmt: Parser.SyntaxNode, locSymbols: Loca
     const literal = tupleLiteralOf(values[0]!);
     if (!literal) return;
     count = literal.namedChildren.filter(e => e.type !== 'comment').length;
+  } else if (values.length === 1 && !isScalarValue(values[0]!)) {
+    // `$a, $b = func('f')` spreads the tuple the location returns, as may a
+    // name without a prefix or a sum (`t + 1` adds 1 to each item).
+    return;
   }
   if (count < targets.length) {
     const missing = targets.slice(count);
@@ -722,6 +726,28 @@ export function noteAssignmentMismatch(stmt: Parser.SyntaxNode, locSymbols: Loca
       values: count, text: [last.text],
     });
   }
+}
+
+// A value that can't be a tuple, whatever the other locations do.
+function isScalarValue(v: Parser.SyntaxNode): boolean {
+  switch (v.type) {
+    case 'number_literal':
+    case 'string':
+    case 'code_block':
+      return true;
+    case 'variable_ref':
+    case 'ml_variable_ref':
+    case 'na_func_call':
+    case 'ext_func_call':
+    case 'ml_func_call': {
+      const prefix = v.childForFieldName('prefix')?.text;
+      if (prefix) return prefix === '$' || prefix === '#';
+      const name = v.type.endsWith('func_call') ? v.childForFieldName('name')?.text.toLowerCase() : undefined;
+      const returns = name ? lookupFunctionReturnType(name) : undefined;
+      return returns === '$' || returns === '#';
+    }
+  }
+  return false;
 }
 
 /**
