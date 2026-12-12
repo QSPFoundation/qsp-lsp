@@ -521,7 +521,15 @@ export function noteSyntaxFeature(
       const nameNode = node.childForFieldName('name');
       if (!nameNode || nameNode.isMissing) return;
       const name = nameNode.text.toLowerCase();
-      if (lookupBuiltin(name)?.since) uses.push({ loc: nodeLoc(nameNode, docUri), feature: 'builtin', name });
+      const builtin = lookupBuiltin(name);
+      if (builtin?.since) uses.push({ loc: nodeLoc(nameNode, docUri), feature: 'builtin', name });
+      if (builtin?.until) {
+        const first = node.namedChildren.find(c => c.id !== nameNode.id);
+        // `killqst = 5` reads as the statement with `= 5` as its argument, but in
+        // QSP 5.9, where KILLQST is a variable, it is an assignment.
+        if (first?.type === 'na_binary' && first.firstNamedChild?.startIndex === first.firstNamedChild?.endIndex) return;
+        uses.push({ loc: nodeLoc(nameNode, docUri), feature: 'builtin', name, ...(!first && { bare: true }) });
+      }
       return;
     }
   }

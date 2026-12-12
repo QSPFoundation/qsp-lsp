@@ -1,8 +1,8 @@
 /**
  * QSP built-in keyword data for completions, hover, and diagnostics.
  *
- * An entry describes the newest syntax version; `since` and `in595` say
- * how 5.9.5 differs, `DIFFERENCES_57` how 5.7 differs from 5.9.5. Read an
+ * An entry describes the newest syntax version; `since`, `until` and `in595`
+ * say how 5.9.5 differs, `DIFFERENCES_57` how 5.7 differs from 5.9.5. Read an
  * entry for a version with `forVersion`.
  */
 import { SYNTAX_VERSIONS, isAtLeast, type SyntaxVersion } from '../common/syntaxVersion';
@@ -42,6 +42,8 @@ export interface BuiltinInfo {
   deprecated?: string;
   /** The first syntax version that has it. Omitted = every version (5.7 on). */
   since?: SyntaxVersion;
+  /** The last syntax version that has it. Omitted = every version after `since`. */
+  until?: SyntaxVersion;
   /** What differs in 5.9.5. Arg counts go in `ARG_CONSTRAINTS_595`. */
   in595?: Pick<BuiltinInfo, 'description' | 'signature'>;
 }
@@ -113,11 +115,13 @@ export const QSP_STATEMENTS: BuiltinInfo[] = [
   { name: 'savegame', kind: 'statement', description: 'Save the game state', signature: 'SAVEGAME [$file]' },
   { name: 'openqst', kind: 'statement', description: 'Open and run a game file', signature: 'OPENQST [$file]' },
   { name: 'inclib', kind: 'statement', description: 'Add locations from the specified file', signature: 'INCLIB [$file]', since: '5.9.5' },
-  { name: 'addqst', kind: 'statement', description: 'Add locations from the specified file (replaced by INCLIB)', signature: 'ADDQST [$file]', deprecated: 'inclib' },
-  { name: 'addlib', kind: 'statement', description: 'Add locations from the specified file (replaced by INCLIB)', signature: 'ADDLIB [$file]', deprecated: 'inclib' },
+  // QSP 5.9 dropped the old library statements: ADDQST and ADDLIB stop it with
+  // 'Unknown action', KILLQST and DELLIB are ordinary variables there.
+  { name: 'addqst', kind: 'statement', description: 'Added locations from the specified file in QSP 5.7; QSP 5.9 has INCLIB instead', signature: 'ADDQST [$file]', deprecated: 'inclib', until: '5.7.0' },
+  { name: 'addlib', kind: 'statement', description: 'Added locations from the specified file in QSP 5.7; QSP 5.9 has INCLIB instead', signature: 'ADDLIB [$file]', deprecated: 'inclib', until: '5.7.0' },
   { name: 'freelib', kind: 'statement', description: 'Remove the locations added via INCLIB from the specified file, or from every file without one', signature: 'FREELIB [$file]', since: '5.9.5', in595: { description: 'Remove all locations added via INCLIB', signature: 'FREELIB' } },
-  { name: 'killqst', kind: 'statement', description: 'Remove all locations added via ADDQST (replaced by FREELIB)', signature: 'KILLQST', deprecated: 'freelib' },
-  { name: 'dellib', kind: 'statement', description: 'Remove all locations added via ADDLIB (replaced by FREELIB)', signature: 'DELLIB', deprecated: 'freelib' },
+  { name: 'killqst', kind: 'statement', description: 'Removed all locations added via ADDQST in QSP 5.7; in QSP 5.9 it is an ordinary variable, and FREELIB removes them', signature: 'KILLQST', deprecated: 'freelib', until: '5.7.0' },
+  { name: 'dellib', kind: 'statement', description: 'Removed all locations added via ADDLIB in QSP 5.7; in QSP 5.9 it is an ordinary variable, and FREELIB removes them', signature: 'DELLIB', deprecated: 'freelib', until: '5.7.0' },
   // UI
   { name: 'refint', kind: 'statement', description: 'Refresh the user interface', signature: 'REFINT' },
   { name: 'showacts', kind: 'statement', description: 'Show / hide the action list', signature: 'SHOWACTS [#show]' },
@@ -536,9 +540,9 @@ export function forVersion(b: BuiltinInfo, version: SyntaxVersion): BuiltinInfo 
   return e;
 }
 
-/** Whether `version` has the builtin: LOCAL is new after 5.7, INSVAR and ARRKEY in 5.9.6. */
+/** Whether `version` has the builtin: LOCAL is new after 5.7, INSVAR and ARRKEY in 5.9.6, ADDQST is gone in 5.9. */
 export function existsIn(b: BuiltinInfo, version: SyntaxVersion): boolean {
-  return b.since === undefined || isAtLeast(version, b.since);
+  return (b.since === undefined || isAtLeast(version, b.since)) && (b.until === undefined || isAtLeast(b.until, version));
 }
 
 /**

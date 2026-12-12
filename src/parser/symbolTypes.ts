@@ -397,6 +397,8 @@ export interface SyntaxFeatureUse {
    * or the name with dots (`a.b`, `$a.b.c`).
    */
   name?: string;
+  /** A builtin statement written without arguments. */
+  bare?: true;
 }
 
 /**

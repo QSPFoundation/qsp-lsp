@@ -18,7 +18,7 @@ import { extractErrors } from '../src/parser/extractErrors';
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as fs from 'fs';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { DiagnosticTag } from 'vscode-languageserver';
+import { DiagnosticSeverity, DiagnosticTag } from 'vscode-languageserver';
 import { QspTreeSitterParser, extractSymbols } from '../src/parser/treeSitter';
 import { buildLocationIndex } from '../src/common/locations';
 import { computeDiagnostics, type DiagnosticSettings } from '../src/server/diagnostics';
@@ -3331,12 +3331,8 @@ dynamic $never
           "3:0 Statement 'ADDLIB' is outdated; use 'ADDQST' instead",
           "4:0 Statement 'DELLIB' is outdated; use 'KILLQST' instead",
         ]);
-        expect(run(code, { deprecatedBuiltins: true, syntaxVersion: '5.9.5' }).map(d => d.message)).toEqual([
-          "Statement 'ADDQST' is outdated; use 'INCLIB' instead",
-          "Statement 'KILLQST' is outdated; use 'FREELIB' instead",
-          "Statement 'ADDLIB' is outdated; use 'INCLIB' instead",
-          "Statement 'DELLIB' is outdated; use 'FREELIB' instead",
-        ]);
+        expect(diags57(code)).toEqual([]);
+        expect(run(code, { deprecatedBuiltins: true, syntaxVersion: '5.9.5' })).toEqual([]);
       });
 
       it('types variables as 5.9.5 does', () => {
@@ -3640,44 +3636,70 @@ dynamic $never
 
   // ── deprecated builtins ──────────────────────────────────────────
   describe('deprecated builtins', () => {
-    function depDiags(code: string) {
-      return run(code, { deprecatedBuiltins: true }).filter(d => /is outdated/.test(d.message));
+    function depDiags(code: string, syntaxVersion: SyntaxVersion) {
+      return run(code, { deprecatedBuiltins: true, syntaxVersion }).filter(d => /is outdated/.test(d.message));
     }
 
-    it('flags ADDQST as deprecated and suggests INCLIB', () => {
-      const diags = depDiags(`# a\naddqst 'lib.qsp'\n---\n`);
-      expect(diags).toHaveLength(1);
-      expect(diags[0].message).toMatch(/Statement 'ADDQST' is outdated; use 'INCLIB' instead/);
-      expect(diags[0].tags).toContain(DiagnosticTag.Deprecated);
-    });
-
-    it('flags KILLQST as deprecated and suggests FREELIB', () => {
-      const diags = depDiags(`# a\nkillqst\n---\n`);
-      expect(diags).toHaveLength(1);
-      expect(diags[0].message).toMatch(/Statement 'KILLQST' is outdated; use 'FREELIB' instead/);
-      expect(diags[0].tags).toContain(DiagnosticTag.Deprecated);
-    });
-
-    it('flags ADDLIB and DELLIB, the other old names, the same way', () => {
-      const diags = depDiags(`# a\naddlib 'lib.qsp'\ndellib\n---\n`);
+    it('flags ADDLIB and DELLIB in QSP 5.7, which calls them ADDQST and KILLQST', () => {
+      const diags = depDiags(`# a\naddlib 'lib.qsp'\ndellib\n---\n`, '5.7.0');
       expect(diags.map(d => d.message)).toEqual([
-        "Statement 'ADDLIB' is outdated; use 'INCLIB' instead",
-        "Statement 'DELLIB' is outdated; use 'FREELIB' instead",
+        "Statement 'ADDLIB' is outdated; use 'ADDQST' instead",
+        "Statement 'DELLIB' is outdated; use 'KILLQST' instead",
       ]);
+      expect(diags[0].tags).toContain(DiagnosticTag.Deprecated);
+    });
+
+    it('leaves them to unsupportedSyntax in QSP 5.9, which has none of them', () => {
+      expect(depDiags(`# a\naddqst 'lib.qsp'\nkillqst\naddlib 'lib.qsp'\ndellib\n---\n`, '5.9.5')).toEqual([]);
     });
 
     it('does NOT flag the modern replacements (INCLIB, FREELIB)', () => {
-      expect(depDiags(`# a\ninclib 'lib.qsp'\nfreelib\n---\n`)).toHaveLength(0);
+      expect(depDiags(`# a\ninclib 'lib.qsp'\nfreelib\n---\n`, '5.9.5')).toHaveLength(0);
     });
 
     it('attaches the diagnostic range to the call name token only', () => {
-      const diags = depDiags(`# a\naddqst 'lib.qsp'\n---\n`);
+      const diags = depDiags(`# a\naddlib 'lib.qsp'\n---\n`, '5.7.0');
       expect(diags).toHaveLength(1);
       const r = diags[0].range;
       expect(r.start.line).toBe(1);
       expect(r.start.character).toBe(0);
       expect(r.end.line).toBe(1);
-      expect(r.end.character).toBe(6);  // 'addqst' length
+      expect(r.end.character).toBe(6);  // 'addlib' length
+    });
+  });
+
+  // ── old library statements in QSP 5.9 ────────────────────────────
+  describe('old library statements', () => {
+    const libDiags = (code: string, syntaxVersion: SyntaxVersion) =>
+      run(code, { unsupportedSyntax: true, invalidBuiltinArgCount: true, syntaxVersion })
+        .map(d => `${d.range.start.line}:${d.range.start.character} ${d.severity === DiagnosticSeverity.Error ? 'E' : 'W'} ${d.message}`);
+
+    it('reports ADDQST and ADDLIB as errors in QSP 5.9, which stops at them', () => {
+      expect(libDiags(`# a\naddqst 'lib.qsp'\naddlib 'lib.qsp'\n---\n`, '5.9.5')).toEqual([
+        "1:0 E QSP 5.9 has no ADDQST: it stops with 'Unknown action'. Use INCLIB; the syntax version is 5.9.5",
+        "2:0 E QSP 5.9 has no ADDLIB: it stops with 'Unknown action'. Use INCLIB; the syntax version is 5.9.5",
+      ]);
+    });
+
+    it('warns that a bare KILLQST or DELLIB is a variable in QSP 5.9 and does nothing', () => {
+      expect(libDiags(`# a\nkillqst\ndellib\n---\n`, '5.9.6')).toEqual([
+        '1:0 W In QSP 5.9 KILLQST is a variable, not a statement: this line does nothing. FREELIB removes the added locations; the syntax version is 5.9.6',
+        '2:0 W In QSP 5.9 DELLIB is a variable, not a statement: this line does nothing. FREELIB removes the added locations; the syntax version is 5.9.6',
+      ]);
+    });
+
+    it('reports KILLQST with an argument as an error, not as a wrong argument count', () => {
+      expect(libDiags(`# a\nkillqst 'lib.qsp'\n---\n`, '5.9.5')).toEqual([
+        "1:0 E QSP 5.9 has no KILLQST: it stops with 'Unknown action'. Use FREELIB; the syntax version is 5.9.5",
+      ]);
+    });
+
+    it('adds nothing to `killqst = 5`, an assignment in QSP 5.9 that the grammar reads as the statement', () => {
+      expect(libDiags(`# a\nkillqst = 5\n---\n`, '5.9.5')).toEqual(['1:7 E Expected an identifier']);
+    });
+
+    it('accepts all four in QSP 5.7', () => {
+      expect(libDiags(`# a\naddqst 'lib.qsp'\nkillqst\naddlib 'lib.qsp'\ndellib\n---\n`, '5.7.0')).toEqual([]);
     });
   });
 

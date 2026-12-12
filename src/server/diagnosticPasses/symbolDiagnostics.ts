@@ -13,6 +13,7 @@ import {
   type LocationSymbols,
   type QspSymbol,
   argCountsFor,
+  existsIn,
   forVersion,
   lookupBuiltin,
 } from '../../parser';
@@ -464,6 +465,23 @@ export function checkUnsupportedSyntax(
         { code: 'unsupportedSyntax', name: fu.name },
       );
       continue;
+    } else if (fu.feature === 'builtin' && lookupBuiltin(fu.name!)?.until) {
+      const builtin = lookupBuiltin(fu.name!)!;
+      if (existsIn(builtin, version)) continue;
+      const what = fu.name!.toUpperCase();
+      const instead = builtin.deprecated!.toUpperCase();
+      if (fu.bare) {
+        // The player reads a variable and goes on: nothing stops, nothing is removed.
+        ctx.push(
+          DiagnosticSeverity.Warning,
+          ctx.locRange(fu.loc),
+          `In QSP 5.9 ${what} is a variable, not a statement: this line does nothing. `
+            + `${instead} removes the added locations; the syntax version is ${version}`,
+          { code: 'unsupportedSyntax', name: fu.name },
+        );
+        continue;
+      }
+      message = `QSP 5.9 has no ${what}: it stops with 'Unknown action'. Use ${instead}; the syntax version is ${version}`;
     } else if (fu.feature === 'commentAfterColon') {
       if (version !== '5.7.0') continue;
       // QSP 5.7 makes a line with more than the header a one-line block.
@@ -507,6 +525,9 @@ export function checkInvalidArgCount(
   locSyms: LocationSymbols,
 ): void {
   for (const aw of locSyms.argCountWarnings) {
+    // A builtin the version no longer has is reported as such (`checkUnsupportedSyntax`).
+    const builtin = lookupBuiltin(aw.name);
+    if (builtin?.until && !existsIn(builtin, ctx.settings.syntaxVersion)) continue;
     const { min, max } = argCountsFor(aw.name, ctx.settings.syntaxVersion) ?? aw;
     if (aw.actual >= min && (max === undefined || aw.actual <= max)) continue;
     const expected = max === undefined
@@ -536,6 +557,7 @@ export function checkDeprecatedBuiltins(
   for (const dw of locSyms.deprecationWarnings) {
     // ADDQST and KILLQST are 5.7's own names, ADDLIB and DELLIB stand for them there.
     const builtin = lookupBuiltin(dw.name);
+    if (builtin && !existsIn(builtin, ctx.settings.syntaxVersion)) continue;
     const replacement = builtin ? forVersion(builtin, ctx.settings.syntaxVersion).deprecated : dw.replacement;
     if (!replacement) continue;
     const kindLabel = dw.kind === 'statement' ? 'Statement' : 'Function';

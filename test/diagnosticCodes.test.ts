@@ -37,21 +37,21 @@ describe('diagnostic codes', () => {
     beforeAll(() => initParser(parser));
 
     it('every diagnostic has a code, and the name it is about', () => {
-      const code = "# start\ngs 'нет_такой'\n*pl счёт\naddqst 'x.qsp'\n---\n# broken\nif x = 1\n---\n";
+      const code = "# start\ngs 'нет_такой'\n*pl счёт\naddlib 'x.qsp'\n---\n# broken\nif x = 1\n---\n";
       const diags = runDiagnostics(parser, code, {
-        unresolvedLocationRefs: true, uninitializedVariables: true, deprecatedBuiltins: true,
+        unresolvedLocationRefs: true, uninitializedVariables: true, deprecatedBuiltins: true, syntaxVersion: '5.7.0',
       });
       expect(diags.length).toBeGreaterThanOrEqual(4);
       for (const d of diags) expect(d.code, d.message).toBeTypeOf('string');
       const byCode = Object.fromEntries(diags.map(d => [d.code, d]));
       expect(byCode.unresolvedLocationRefs.data).toEqual({ name: 'нет_такой' });
       expect(byCode.uninitializedVariables.data).toEqual({ name: 'счёт' });
-      expect(byCode.deprecatedBuiltins.data).toEqual({ name: 'addqst' });
+      expect(byCode.deprecatedBuiltins.data).toEqual({ name: 'addlib' });
       expect(byCode.syntax).toBeDefined();
     });
 
     it('turns the outdated-builtin warning off with its setting', () => {
-      const diags = runDiagnostics(parser, "# start\naddqst 'x.qsp'\n---\n", { deprecatedBuiltins: false });
+      const diags = runDiagnostics(parser, "# start\naddlib 'x.qsp'\n---\n", { deprecatedBuiltins: false, syntaxVersion: '5.7.0' });
       expect(diags.filter(d => d.code === 'deprecatedBuiltins')).toEqual([]);
     });
   });

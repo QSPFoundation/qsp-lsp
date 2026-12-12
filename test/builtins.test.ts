@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { argCountsFor, forVersion, lookupBuiltin } from '../src/parser/builtins';
+import { argCountsFor, existsIn, forVersion, lookupBuiltin } from '../src/parser/builtins';
 import type { SyntaxVersion } from '../src/common/syntaxVersion';
 
 const as = (name: string, version: SyntaxVersion) => forVersion(lookupBuiltin(name)!, version);
@@ -27,5 +27,15 @@ describe('builtins by syntax version', () => {
     expect(as('qspver', '5.9.5').description).toMatch(/or the version if the player doesn't take it$/);
     expect(as('qspver', '5.7.0').signature).toBe('QSPVER');
     expect(argCountsFor('qspver', '5.7.0')).toEqual({ min: 0, max: 0 });
+  });
+
+  it('ADDQST, ADDLIB, KILLQST and DELLIB are gone from 5.9.5 on', () => {
+    for (const name of ['addqst', 'addlib', 'killqst', 'dellib']) {
+      expect(existsIn(lookupBuiltin(name)!, '5.7.0')).toBe(true);
+      expect(existsIn(lookupBuiltin(name)!, '5.9.5')).toBe(false);
+      expect(existsIn(lookupBuiltin(name)!, '5.9.6')).toBe(false);
+    }
+    expect(as('killqst', '5.9.5').description).toMatch(/ordinary variable/);
+    expect(as('addqst', '5.7.0').description).toBe('Add locations from the specified file');
   });
 });

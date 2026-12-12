@@ -1332,13 +1332,13 @@ pl '<a href="exec:$x = $len(''abc'')">click</a>'
       expect(sliceDiag(code, hits[0]!)).toBe('$len');
     });
 
-    it('deprecation warning fires for an outdated builtin inside exec', () => {
+    it('reports an old library statement inside exec', () => {
       const code = `# home
 pl '<a href="exec:killqst">click</a>'
 ---
 `;
-      const diags = diagnose(code, { deprecatedBuiltins: true });
-      const hits = diags.filter(d => /KILLQST.*outdated/.test(d.message));
+      const diags = diagnose(code, { unsupportedSyntax: true });
+      const hits = diags.filter(d => /KILLQST is a variable/.test(d.message));
       expect(hits.length).toBe(1);
       expect(hits[0]!.range.start.line).toBe(1);
       expect(sliceDiag(code, hits[0]!)).toBe('killqst');
