@@ -115,7 +115,7 @@ export const QSP_STATEMENTS: BuiltinInfo[] = [
   { name: 'inclib', kind: 'statement', description: 'Add locations from the specified file', signature: 'INCLIB [$file]', since: '5.9.5' },
   { name: 'addqst', kind: 'statement', description: 'Add locations from the specified file (replaced by INCLIB)', signature: 'ADDQST [$file]', deprecated: 'inclib' },
   { name: 'addlib', kind: 'statement', description: 'Add locations from the specified file (replaced by INCLIB)', signature: 'ADDLIB [$file]', deprecated: 'inclib' },
-  { name: 'freelib', kind: 'statement', description: 'Remove all locations added via INCLIB', signature: 'FREELIB', since: '5.9.5' },
+  { name: 'freelib', kind: 'statement', description: 'Remove the locations added via INCLIB from the specified file, or from every file without one', signature: 'FREELIB [$file]', since: '5.9.5', in595: { description: 'Remove all locations added via INCLIB', signature: 'FREELIB' } },
   { name: 'killqst', kind: 'statement', description: 'Remove all locations added via ADDQST (replaced by FREELIB)', signature: 'KILLQST', deprecated: 'freelib' },
   { name: 'dellib', kind: 'statement', description: 'Remove all locations added via ADDLIB (replaced by FREELIB)', signature: 'DELLIB', deprecated: 'freelib' },
   // UI
@@ -160,7 +160,7 @@ export const QSP_FUNCTIONS: BuiltinInfo[] = [
   { name: 'strpos', kind: 'function', description: 'Returns the position of the substring corresponding to group [#group number] of the regular expression', signature: 'STRPOS([$text],[$pattern],[#group number])', validPrefixes: '#', returnType: '#' },
   { name: 'instr', kind: 'function', description: 'Search for a substring', signature: 'INSTR([$text],[$search text],[#start position])', validPrefixes: '#', returnType: '#' },
   { name: 'isnum', kind: 'function', description: 'Checks whether the specified expression is a number', signature: 'ISNUM(expression)', validPrefixes: '#', returnType: '#' },
-  { name: 'trim', kind: 'function', description: 'Removes adjacent spaces and tab characters from the text', signature: 'TRIM([$text])', validPrefixes: '$', returnType: '$' },
+  { name: 'trim', kind: 'function', description: 'Removes spaces, tabs and line breaks from the start and end of the text', signature: 'TRIM([$text])', validPrefixes: '$', returnType: '$' },
   { name: 'ucase', kind: 'function', description: 'Converts lowercase letters of the text to uppercase', signature: 'UCASE([$text])', validPrefixes: '$', returnType: '$' },
   { name: 'lcase', kind: 'function', description: 'Converts uppercase letters of the text to lowercase', signature: 'LCASE([$text])', validPrefixes: '$', returnType: '$' },
   { name: 'len', kind: 'function', description: 'Returns the length of the specified string or the number of elements in the tuple', signature: 'LEN([$text]) / LEN([%tuple])', validPrefixes: '#', returnType: '#' },
@@ -170,7 +170,7 @@ export const QSP_FUNCTIONS: BuiltinInfo[] = [
   { name: 'isplay', kind: 'function', description: 'Checks whether the specified sound file is currently playing', signature: 'ISPLAY([$file])', validPrefixes: '#', returnType: '#' },
   { name: 'rgb', kind: 'function', description: 'Returns a color code based on the 3 components', signature: 'RGB([#red],[#green],[#blue])', validPrefixes: '#', returnType: '#' },
   { name: 'msecscount', kind: 'function', description: 'Returns the number of milliseconds elapsed since the start of the game', signature: 'MSECSCOUNT', validPrefixes: '#', returnType: '#' },
-  { name: 'qspver', kind: 'function', description: 'Returns the interpreter version', signature: 'QSPVER', validPrefixes: '$', returnType: '$' },
+  { name: 'qspver', kind: 'function', description: 'Returns the version of the QSP library ("X.Y.Z"). With an argument, passes it to the player and returns its answer, empty if the player has none', signature: 'QSPVER([$parameter])', validPrefixes: '$', returnType: '$', in595: { description: 'Returns the version of the QSP library ("X.Y.Z"). With an argument, passes it to the player and returns its answer, or the version if the player doesn\'t take it' } },
 ];
 
 export const QSP_VARIABLES: BuiltinInfo[] = [
@@ -311,7 +311,7 @@ const ARG_CONSTRAINTS: Record<string, ArgRange> = {
   inclib: { min: 1, max: 1 },
   addqst: { min: 1, max: 1 },
   addlib: { min: 1, max: 1 },
-  freelib: { min: 0, max: 0 },
+  freelib: { min: 0, max: 1 },
   killqst: { min: 0, max: 0 },
   dellib: { min: 0, max: 0 },
   // ── UI ──────────────────────────────────────────────────────────
@@ -369,8 +369,10 @@ const ARG_CONSTRAINTS: Record<string, ArgRange> = {
 };
 
 // Where 5.9.5 takes another number of arguments. Its ARRITEM accepted one
-// but read the second all the same; the path to a field came with 5.9.6.
+// but read the second all the same; the path to a field came with 5.9.6,
+// and so did FREELIB of one file.
 const ARG_CONSTRAINTS_595: Record<string, { min: number; max?: number }> = {
+  freelib: { min: 0, max: 0 },
   countobj: { min: 0, max: 0 },
   arritem: { min: 2, max: 2 },
   arrtype: { min: 1, max: 2 },
@@ -415,6 +417,8 @@ const DIFFERENCES_57: Record<string, Pick<BuiltinInfo, 'description' | 'signatur
   killqst: { description: 'Remove all locations added via ADDQST', signature: 'KILLQST', deprecated: undefined },
   addlib: { description: 'Add locations from the specified file (QSP 5.7 has ADDQST instead)', signature: 'ADDLIB [$file]', deprecated: 'addqst' },
   dellib: { description: 'Remove all locations added via ADDLIB (QSP 5.7 has KILLQST instead)', signature: 'DELLIB', deprecated: 'killqst' },
+  trim: { description: 'Removes spaces and tabs from the start and end of the text' },
+  qspver: { description: 'Returns the version of the QSP library ("X.Y.Z")', signature: 'QSPVER' },
   rand: { description: 'Returns a random number between the specified values; the second is 0 by default', signature: 'RAND([#expression 1],[#expression 2])' },
   arrpos: { description: 'Search the array for an element with the specified value', signature: 'ARRPOS([#start index],[$array name],[value])' },
   arrcomp: { description: 'Search the array for an element matching the regular expression', signature: 'ARRCOMP([#start index],[$array name],[$pattern])' },

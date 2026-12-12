@@ -3315,12 +3315,12 @@ dynamic $never
         const code = "# a\ngs 'a', 1,2,3,4,5,6,7,8,9,10\ndelobj 'x', 1\nr = rand(1, 2, 3)\n$s = $replace('a', 'b', 'c', 1)\n"
           + "$v = $qspver('platform')\np\n--- a ---\n";
         expect(diags57(code, { invalidBuiltinArgCount: true })).toEqual([
-          "1:0 Statement 'gs' expects 1 to 10 arguments, got 11 arguments",
-          "2:0 Statement 'delobj' expects 1 arguments, got 2 arguments",
-          "3:4 Function 'rand' expects 1 to 2 arguments, got 3 arguments",
-          "4:6 Function 'replace' expects 2 to 3 arguments, got 4 arguments",
-          "5:6 Function 'qspver' expects 0 arguments, got 1 argument",
-          "6:0 Statement 'p' expects 1 arguments, got 0 arguments",
+          "1:0 Statement 'gs' expects 1 to 10 arguments, got 11 arguments; QSP 5.9.5 takes 11, the syntax version is 5.7.0",
+          "2:0 Statement 'delobj' expects 1 arguments, got 2 arguments; QSP 5.9.5 takes 2, the syntax version is 5.7.0",
+          "3:4 Function 'rand' expects 1 to 2 arguments, got 3 arguments; QSP 5.9.5 takes 3, the syntax version is 5.7.0",
+          "4:6 Function 'replace' expects 2 to 3 arguments, got 4 arguments; QSP 5.9.5 takes 4, the syntax version is 5.7.0",
+          "5:6 Function 'qspver' expects 0 arguments, got 1 argument; QSP 5.9.5 takes 1, the syntax version is 5.7.0",
+          "6:0 Statement 'p' expects 1 arguments, got 0 arguments; QSP 5.9.5 takes 0, the syntax version is 5.7.0",
         ]);
         expect(run(code, { invalidBuiltinArgCount: true, syntaxVersion: '5.9.5' })).toEqual([]);
       });
@@ -3408,10 +3408,10 @@ dynamic $never
         expect(run(code, { unsupportedSyntax: true, invalidBuiltinArgCount: true, syntaxVersion: '5.9.6' })).toEqual([]);
         expect(run(code, { unsupportedSyntax: true, invalidBuiltinArgCount: true, syntaxVersion: '5.9.5' }).map(d => d.message)).toEqual([
           'MOVEARR is new in QSP 5.9.6; the syntax version is 5.9.5',
-          "Statement 'setvar' expects 2 to 3 arguments, got 4 arguments",
-          "Function 'arritem' expects 2 arguments, got 3 arguments",
-          "Function 'arrtype' expects 1 to 2 arguments, got 3 arguments",
-          "Statement 'killvar' expects 0 to 2 arguments, got 3 arguments",
+          "Statement 'setvar' expects 2 to 3 arguments, got 4 arguments; QSP 5.9.6 takes 4, the syntax version is 5.9.5",
+          "Function 'arritem' expects 2 arguments, got 3 arguments; QSP 5.9.6 takes 3, the syntax version is 5.9.5",
+          "Function 'arrtype' expects 1 to 2 arguments, got 3 arguments; QSP 5.9.6 takes 3, the syntax version is 5.9.5",
+          "Statement 'killvar' expects 0 to 2 arguments, got 3 arguments; QSP 5.9.6 takes 3, the syntax version is 5.9.5",
         ]);
       });
     });
@@ -3610,13 +3610,21 @@ dynamic $never
 
     it('flags a 1-arg arritem in 5.9.5, which reads a second argument all the same, not in 5.9.6', () => {
       expect(argDiags(`# a\nx = arritem('foo')\n---\n`).map(d => d.message))
-        .toEqual(["Function 'arritem' expects 2 arguments, got 1 argument"]);
+        .toEqual(["Function 'arritem' expects 2 arguments, got 1 argument; QSP 5.9.6 takes 1, the syntax version is 5.9.5"]);
       expect(run(`# a\nx = arritem('foo')\n---\n`, { invalidBuiltinArgCount: true, syntaxVersion: '5.9.6' })).toHaveLength(0);
     });
 
     it('takes the name of an object in countobj from 5.9.6 on', () => {
       const code = `# a\nx = countobj('key') + countobj\n---\n`;
-      expect(argDiags(code).map(d => d.message)).toEqual(["Function 'countobj' expects 0 arguments, got 1 argument"]);
+      expect(argDiags(code).map(d => d.message)).toEqual(["Function 'countobj' expects 0 arguments, got 1 argument; QSP 5.9.6 takes 1, the syntax version is 5.9.5"]);
+      expect(run(code, { invalidBuiltinArgCount: true, syntaxVersion: '5.9.6' })).toHaveLength(0);
+    });
+
+    it('takes the file FREELIB removes from 5.9.6 on', () => {
+      // 5.9.5's library stops on it with "Incorrect arguments count".
+      const code = `# a\nfreelib 'libs/dialogs.qsp'\nfreelib\n---\n`;
+      expect(argDiags(code).map(d => d.message))
+        .toEqual(["Statement 'freelib' expects 0 arguments, got 1 argument; QSP 5.9.6 takes 1, the syntax version is 5.9.5"]);
       expect(run(code, { invalidBuiltinArgCount: true, syntaxVersion: '5.9.6' })).toHaveLength(0);
     });
 

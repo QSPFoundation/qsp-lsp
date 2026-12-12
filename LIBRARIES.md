@@ -1,8 +1,9 @@
 # QSP libraries
 
 A library is one `.qsps` file of locations that a game loads when it needs them, with `INCLIB`, and drops with
-`FREELIB`. The **QSP Libraries** view in the Explorer installs libraries from two kinds of sources: GitHub
-repositories, whose latest release holds the libraries, and `libraries.json` catalogs.
+`FREELIB` (every library at once; from QSP 5.9.6 also one of them, `FREELIB 'libs/dialogs.qsp'`). The
+**QSP Libraries** view in the Explorer installs libraries from two kinds of sources: GitHub repositories, whose
+latest release holds the libraries, and `libraries.json` catalogs.
 
 ## For game authors
 

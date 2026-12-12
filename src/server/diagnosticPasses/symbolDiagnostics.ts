@@ -17,7 +17,7 @@ import {
   lookupBuiltin,
 } from '../../parser';
 import type { AssignmentMismatch, SkippedCode, SyntaxFeatureUse } from '../../parser/symbolTypes';
-import { isAtLeast, type SyntaxVersion } from '../../common/syntaxVersion';
+import { SYNTAX_VERSIONS, isAtLeast, type SyntaxVersion } from '../../common/syntaxVersion';
 import { DiagnosticCtx, mapPush } from './diagnosticHelpers';
 
 // ── Labels ────────────────────────────────────────────────────────────
@@ -498,6 +498,9 @@ export function checkUnsupportedSyntax(
   }
 }
 
+const takes = (c: { min: number; max?: number } | undefined, n: number): boolean =>
+  !!c && n >= c.min && (c.max === undefined || n <= c.max);
+
 /** Wrong number of positional arguments to a built-in statement/function. */
 export function checkInvalidArgCount(
   ctx: DiagnosticCtx,
@@ -513,10 +516,13 @@ export function checkInvalidArgCount(
         : `${min} to ${max}`;
     const noun = aw.actual === 1 ? 'argument' : 'arguments';
     const kindLabel = aw.kind === 'statement' ? 'Statement' : 'Function';
+    const newer = SYNTAX_VERSIONS.find(v => isAtLeast(v, ctx.settings.syntaxVersion) && v !== ctx.settings.syntaxVersion
+      && takes(argCountsFor(aw.name, v), aw.actual));
     ctx.push(
       DiagnosticSeverity.Warning,
       ctx.locRange(aw.loc),
-      `${kindLabel} '${aw.name}' expects ${expected} arguments, got ${aw.actual} ${noun}`,
+      `${kindLabel} '${aw.name}' expects ${expected} arguments, got ${aw.actual} ${noun}`
+        + (newer ? `; QSP ${newer} takes ${aw.actual}, the syntax version is ${ctx.settings.syntaxVersion}` : ''),
       { code: 'invalidBuiltinArgCount', name: aw.name },
     );
   }
