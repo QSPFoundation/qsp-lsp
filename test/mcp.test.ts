@@ -128,15 +128,15 @@ describe('read tools', () => {
     expect(client.getInstructions()).toMatch(/by position[\s\S]*`=` among the values is a comparison/);
     const local = (await call('qsp_lookup_builtin', { name: 'local' })).json();
     expect(local.description).toContain('`LOCAL a, b = 0, c = 1` gives b the result of c = 1');
-    // The project is on the default version, 5.9.5, which stops on an extra value.
-    expect(local.description).toContain('extra values are a type mismatch');
+    // The project is on the default version, 5.9.6, which makes a tuple of the values left over.
+    expect(local.description).toContain('extra values make a tuple in the last name');
   });
 
   it('documents builtins as the project\'s QSP version has them', async () => {
-    const other = await startMcp({ ...FILES, '.vscode/settings.json': '{ "qsp.syntaxVersion": "5.9.6" }' });
+    const other = await startMcp({ ...FILES, '.vscode/settings.json': '{ "qsp.syntaxVersion": "5.9.5" }' });
     try {
       expect((await other.call('qsp_lookup_builtin', { name: 'local' })).json().description)
-        .toContain('extra values make a tuple in the last name');
+        .toContain('extra values are a type mismatch');
       expect((await other.call('qsp_lookup_builtin', { name: 'insvar' })).json()).toMatchObject({ since: '5.9.6' });
     } finally {
       await other.dispose();

@@ -259,7 +259,7 @@ The quick fix menu (**Ctrl+.** or the light bulb) on a diagnostic writes these c
 |---------|---------|-------------|
 | `qsp.project.enabled` | `true` | Enable project mode: treat all `.qsps`/`.qsrc` files as one combined game |
 | `qsp.project.exclude` | `[]` | Files and folders left out of the project, as in `.gitignore`; a `.qspignore` at the workspace folder's root replaces it |
-| `qsp.syntaxVersion` | `5.9.5` | The QSP library the game is written for: `5.7.0` (the classic player, [qsp-legacy](https://github.com/QSPFoundation/qsp-legacy)), `5.9.5` (released in November 2025) or `5.9.6` (the newest release, December 2026). Constructs of a newer version are errors, and hovers, completion and argument counts follow the version. Also picked from the `QSP 5.9.5` status bar item and saved in the workspace settings |
+| `qsp.syntaxVersion` | `5.9.6` | The QSP library the game is written for: `5.7.0` (the classic player, [qsp-legacy](https://github.com/QSPFoundation/qsp-legacy)), `5.9.5` (released in November 2025) or `5.9.6` (the newest release, December 2026). Constructs of a newer version are errors, and hovers, completion and argument counts follow the version. Also picked from the `QSP 5.9.6` status bar item and saved in the workspace settings |
 | `qsp.trace.server`    | `off`  | Traces LSP communication (`off`, `messages`, `verbose`) |
 | `qsp.semanticHighlighting.enabled` | `true` | Enable semantic token highlighting (requires tree-sitter) |
 | `qsp.locations.followCursor` | `true` | Select the location under the cursor in the QSP Locations view. |

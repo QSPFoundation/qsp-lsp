@@ -4,18 +4,19 @@ Work that is planned but not started: why it is wanted and what is known.
 
 ## Suggest the syntax version a project is written in
 
-`qsp.syntaxVersion` is set by hand (5.9.5 by default). A light heuristic
+`qsp.syntaxVersion` is set by hand (5.9.6 by default). A light heuristic
 could offer to switch, once per project:
 - to 5.9.6 when a project set to an older version uses what only 5.9.6 has
   (records `[x: 1]` / `r.$x`, `?`, `INSVAR`, `ARRKEY`, `ALIAS`, `MOVEARR`);
+- to 5.9.5 when a project on 5.9.6 uses names 5.9.6 splits (`a\b`) or a
+  variable named `alias`;
 - to 5.7.0 when it uses what only 5.7 reads that way: `ADDQST`/`KILLQST`
   and no `INCLIB`/`FREELIB`, ` _` inside brackets, a comment after the `:`
   of a multi-line `IF`, and none of 5.8–5.9's statements (`LOCAL`, `LOOP`…).
 
-QSP 5.9.6 is released (tag `5.9.6`, December 2026), and the default is still
-5.9.5. Making 5.9.6 the default would give projects without the setting its
-errors (`\ ; ^ @ ?` in names, a variable named `alias`, `a.b[0]`) and turn
-`systemVariablePrefix` off for them; the suggestion above would soften that.
+5.9.6 became the default in 0.5.0; a project written for 5.9.5 that never set
+the version now gets 5.9.6's errors (`\ ; ^ @ ?` in names, a variable named
+`alias`, `a.b[0]`), which the suggestion would explain.
 
 ## Dotted names in 5.9.5 and 5.7
 

@@ -1,6 +1,6 @@
 // ── Syntax version item ──────────────────────────────────────────────
 //
-// `QSP 5.9.5` at the bottom right while a QSP file is open: the library
+// `QSP 5.9.6` at the bottom right while a QSP file is open: the library
 // version the game is written for (`qsp.syntaxVersion`). Clicking it picks
 // another; the server re-checks every file when the setting changes.
 

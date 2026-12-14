@@ -738,9 +738,9 @@
             "The QSP library released in November 2025.",
             "The newest QSP library, released in December 2026: records with named fields ([x: 1], r.x), the undefined value ?, INSVAR, ARRKEY, ALIAS, MOVEARR, unary plus, COUNTOBJ with a name, variables without a prefix that hold any type, and \\ ; ^ @ ? . ending a name."
           ],
-          "default": "5.9.5",
+          "default": "5.9.6",
           "scope": "window",
-          "markdownDescription": "The QSP library the game is written for. Constructs it doesn't have are errors (in 5.7 also those it reads otherwise), and values are typed by its rules. Also set from the status bar item `QSP 5.9.5` at the bottom right."
+          "markdownDescription": "The QSP library the game is written for. Constructs it doesn't have are errors (in 5.7 also those it reads otherwise), and values are typed by its rules. Also set from the status bar item `QSP 5.9.6` at the bottom right."
         },
         "qsp.embeddedExec.enabled": {
           "type": "boolean",

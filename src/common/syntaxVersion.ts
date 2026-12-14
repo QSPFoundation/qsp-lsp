@@ -14,7 +14,7 @@ export const SYNTAX_VERSIONS = ['5.7.0', '5.9.5', '5.9.6'] as const;
 
 export type SyntaxVersion = typeof SYNTAX_VERSIONS[number];
 
-export const DEFAULT_SYNTAX_VERSION: SyntaxVersion = '5.9.5';
+export const DEFAULT_SYNTAX_VERSION: SyntaxVersion = '5.9.6';
 
 export function isSyntaxVersion(v: unknown): v is SyntaxVersion {
   return (SYNTAX_VERSIONS as readonly unknown[]).includes(v);

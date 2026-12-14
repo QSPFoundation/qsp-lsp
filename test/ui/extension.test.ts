@@ -288,18 +288,20 @@ suite('QSP syntax version', () => {
   test('the workspace setting decides what is an error, and the picker command exists', async () => {
     assert.ok((await vscode.commands.getCommands(true)).includes('qsp.selectSyntaxVersion'));
     const uri = fixtureUri('syntax-version.qsps');
-    await vscode.workspace.fs.writeFile(uri, Buffer.from('# version\nx = ?\npl x\n--- version ---\n'));
+    await vscode.workspace.fs.writeFile(uri, Buffer.from("# version\nx = ?\npl x\ngs 'nowhere'\n--- version ---\n"));
     const config = vscode.workspace.getConfiguration('qsp');
     try {
       await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
       const isVersionError = (d: vscode.Diagnostic) =>
         (typeof d.code === 'object' ? d.code.value : d.code) === 'unsupportedSyntax';
+      // 5.9.6, the default, has `?`: the missing location is reported, `?` isn't.
+      await waitFor('diagnostics in 5.9.6', () =>
+        vscode.languages.getDiagnostics(uri).length > 0 ? true : undefined);
+      assert.ok(!vscode.languages.getDiagnostics(uri).some(isVersionError));
+
+      await config.update('syntaxVersion', '5.9.5', vscode.ConfigurationTarget.Workspace);
       await waitFor('the 5.9.5 error on ?', () =>
         vscode.languages.getDiagnostics(uri).some(isVersionError) ? true : undefined);
-
-      await config.update('syntaxVersion', '5.9.6', vscode.ConfigurationTarget.Workspace);
-      await waitFor('the error gone in 5.9.6', () =>
-        vscode.languages.getDiagnostics(uri).some(isVersionError) ? undefined : true);
     } finally {
       await config.update('syntaxVersion', undefined, vscode.ConfigurationTarget.Workspace);
       await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
