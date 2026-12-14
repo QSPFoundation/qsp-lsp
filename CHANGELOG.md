@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 **QSP 5.9.6 is the default syntax version.** A project without `qsp.syntaxVersion` is checked as QSP 5.9.6 has it: records, `?`, `INSVAR`, `ARRKEY`, `ALIAS`, `MOVEARR` and unary plus are no longer errors, and new ones appear on a name with `\ ; ^ @ ?` in it, a variable named `alias` and an index after a field (`a.b[0]`), which 5.9.6 stops on; `systemVariablePrefix` is off, since 5.9.6 converts the value, and variables without a prefix may hold text. A game written for QSP 5.9.5 gets its rules back with `QSP 5.9.6` at the bottom right → `5.9.5`, saved in the workspace settings.
 
